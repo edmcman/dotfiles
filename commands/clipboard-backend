@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+
+function clipboard-backend() {
+	source "$DOROTHY/sources/bash.bash"
+
+	if is-mac; then
+		echo mac
+	elif test -n "${WAYLAND_DISPLAY-}"; then
+		command -v wl-copy >/dev/null || {
+			echo 'wl-clipboard is not installed: sudo apt install wl-clipboard' >&2
+			return 1
+		}
+		echo wayland
+	elif test -n "${DISPLAY-}"; then
+		echo x11
+	else
+		echo 'No clipboard available' >&2
+		return 1
+	fi
+}
+
+# fire if invoked standalone
+if test "$0" = "${BASH_SOURCE[0]}"; then
+	clipboard-backend "$@"
+fi

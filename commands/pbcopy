@@ -1,18 +1,15 @@
 #!/usr/bin/env bash
 
 function pbcopy() {
-    source "$DOROTHY/sources/bash.bash"
+	source "$DOROTHY/sources/bash.bash"
 
-    if is-mac
-    then
-        /usr/bin/pbcopy
-    elif is-linux
-    then
-        xclip -selection clipboard
-    else
-        echo "Unsupported OS"
-        exit 1
-    fi
+	local backend
+	backend="$(clipboard-backend)" || return
+	case "$backend" in
+	mac) /usr/bin/pbcopy ;;
+	wayland) wl-copy ;;
+	x11) xclip -selection clipboard ;;
+	esac
 }
 
 # fire if invoked standalone
